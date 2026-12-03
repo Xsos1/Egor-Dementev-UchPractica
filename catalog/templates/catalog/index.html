@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Тропа — Каталог снаряжения</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff; /* Белый фон как на макете */
+            padding: 20px;
+            margin: 0;
+            color: #000;
+        }
+
+        /* Шапка сайта (оставляем для логотипа) */
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .header img {
+            height: 60px;
+            margin-right: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        /* Контейнер для списка (в один столбец) */
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Расстояние между карточками */
+            max-width: 800px; /* Ограничим ширину, чтобы не растягивалось на весь экран */
+        }
+
+        /* Карточка товара (строгий прямоугольник) */
+        .card {
+            display: flex; /* Размещаем элементы в ряд */
+            border: 2px solid #000; /* Черная рамка */
+            padding: 15px;
+            background: #fff;
+            align-items: stretch;
+        }
+
+        /* Подсветка для остатка 0-3 */
+        .card--low {
+            background-color: #fdf2f2; /* Легкий красный фон для нужных карточек */
+        }
+
+        /* Блок с картинкой (слева) */
+        .card__img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            margin-right: 20px;
+            border: 1px solid #000; /* Рамка вокруг картинки как на макете */
+        }
+
+        /* Центральный блок с текстом */
+        .card__info {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Заголовок (Производитель | Наименование) */
+        .card__head {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        /* Остальные строки (Категория, Количество, Материал) */
+        .card__row {
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        /* Блок с ценой (справа) */
+        .card__price-block {
+            display: flex;
+            align-items: flex-end; /* Прижимаем цену к низу */
+            margin-left: 20px;
+        }
+
+        .card__price {
+            font-size: 1.2em;
+            font-weight: bold;
+            text-decoration: underline; /* Подчеркивание как на макете */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка сайта с логотипом -->
+    <header class="header">
+        <img src="/static/img/logo.png" alt="Логотип Тропа">
+        <h1>Магазин «Тропа» — Каталог снаряжения</h1>
+    </header>
+
+    <!-- Список карточек -->
+    <div class="list">
+        {% for item in items %}
+        <div class="card {% if item.highlight %}card--low{% endif %}">
+
+            <!-- Левая часть: Картинка -->
+            {% if item.image and item.image != 'nan' %}
+                <img class="card__img" src="/static/img/{{ item.image }}" alt="{{ item.name }}">
+            {% else %}
+                <img class="card__img" src="/static/img/picture.png" alt="Нет изображения">
+            {% endif %}
+
+            <!-- Центральная часть: Текст -->
+            <div class="card__info">
+                <div class="card__head">
+                    {{ item.manufacturer }} | {{ item.name }}
+                </div>
+                <div class="card__row">{{ item.category }}</div>
+                <div class="card__row">Количество: {{ item.stock_label }}</div>
+                <div class="card__row">{{ item.material }}</div>
+            </div>
+
+            <!-- Правая часть: Цена -->
+            <div class="card__price-block">
+                <div class="card__price">{{ item.price }} ₽</div>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+</body>
+</html>
