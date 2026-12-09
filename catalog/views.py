@@ -3,22 +3,20 @@ from django.views.decorators.http import require_http_methods
 from django.db.models import Q
 from datetime import date
 
-# Импортируем все модели
+
 from .models import (
     User, Product, ProductVariant, Category,
     Customer, Order, OrderItem
 )
 
-# Импортируем бизнес-логику из services.py
+
 from .services import (
     calc_price, stock_label, needs_highlight,
     get_current_user, get_cart, save_cart, clear_cart, check_role
 )
 
 
-# ==========================================
-# АВТОРИЗАЦИЯ (Задание 3)
-# ==========================================
+
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     if request.method == "POST":
@@ -38,29 +36,27 @@ def logout_view(request):
     return redirect('login')
 
 
-# ==========================================
-# ГЛАВНАЯ СТРАНИЦА (Задание 2 и 3)
-# ==========================================
+
 def index(request):
     user = get_current_user(request)
     if not user:
         return redirect('login')
 
-    # Получаем параметры из GET-запроса
+
     search_query = request.GET.get('search', '').strip()
     category_id = request.GET.get('category', '')
     sort_order = request.GET.get('sort', '')
 
-    # Базовый QuerySet
+
     products = Product.objects.select_related("category", "manufacturer", "material").all()
 
-    # Поиск по наименованию и описанию
+
     if search_query:
         products = products.filter(
             Q(name__icontains=search_query) | Q(description__icontains=search_query)
         )
 
-    # Фильтрация по категории
+
     if category_id and category_id.isdigit():
         products = products.filter(category_id=int(category_id))
 
@@ -79,16 +75,16 @@ def index(request):
             "highlight": needs_highlight(total_stock),
         })
 
-    # Сортировка (выполняется в Python, так как цена рассчитывается динамически)
+
     if sort_order == 'price_asc':
         items.sort(key=lambda x: x['price'])
     elif sort_order == 'price_desc':
         items.sort(key=lambda x: x['price'], reverse=True)
 
-    # Получаем все категории для выпадающего списка
+
     categories = Category.objects.all()
 
-    # Данные корзины
+
     cart = get_cart(request)
     cart_count = sum(cart.values()) if cart else 0
 
@@ -104,9 +100,7 @@ def index(request):
     return render(request, "catalog/index.html", context)
 
 
-# ==========================================
-# ПРОСМОТР ТОВАРА И КОРЗИНА (Задание 3)
-# ==========================================
+
 def product_detail(request, product_id):
     user = get_current_user(request)
     if not user:
@@ -150,7 +144,7 @@ def cart_view(request):
     cart_items = []
     total_price = 0
 
-    # Перебираем товары в корзине, достаем их из базы и считаем цены
+
     for variant_id_str, qty in cart.items():
         try:
             pv = ProductVariant.objects.select_related('product', 'variant').get(id=int(variant_id_str))
@@ -222,9 +216,7 @@ def checkout(request):
     return redirect('index')
 
 
-# ==========================================
-# ЗАКАЗЫ (Задание 4)
-# ==========================================
+
 def orders_list(request):
     user = get_current_user(request)
     if not check_role(user, ['Менеджер', 'Администратор']):
@@ -274,7 +266,7 @@ def delete_order_item(request, order_id, item_id):
 
         item = OrderItem.objects.filter(id=item_id, order_id=order_id).first()
         if item:
-            # Возвращаем остаток на склад
+
             pv = item.product_variant
             pv.stock_qty += item.quantity
             pv.save()

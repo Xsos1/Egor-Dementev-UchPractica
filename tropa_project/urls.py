@@ -19,5 +19,5 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('catalog.urls')), # <--- ДОБАВИТЬ ЭТУ СТРОКУ
+    path('', include('catalog.urls')),
 ]

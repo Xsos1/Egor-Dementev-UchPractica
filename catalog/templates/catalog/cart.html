@@ -51,7 +51,7 @@
         <div class="btn-group">
             <a href="{% url 'index' %}" class="btn btn-cancel">Отмена (Вернуться)</a>
 
-            <!-- Кнопка оформления заказа -->
+
             <form method="post" action="{% url 'checkout' %}">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-submit">Подтвердить заказ</button>
