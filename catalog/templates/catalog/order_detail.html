@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Заказ №{{ order.order_number }} — Тропа</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; border: 2px solid #000; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; margin-bottom: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+        th { background: #eee; }
+        .btn { padding: 8px 15px; background: #333; color: white; text-decoration: none; border: none; cursor: pointer; }
+        .btn-danger { background: #e74c3c; }
+        .btn-primary { background: #27ae60; }
+        .header-info { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'orders_list' %}">← Назад к списку заказов</a>
+        <h1>Заказ №{{ order.order_number }}</h1>
+
+        <div class="header-info">
+            <p><strong>Дата заказа:</strong> {{ order.order_date }}</p>
+            <p><strong>Клиент:</strong> {{ order.customer.last_name }} {{ order.customer.first_name }} {{ order.customer.middle_name }}</p>
+            {% if order.user %}
+                <p><strong>Оформил сотрудник:</strong> {{ order.user.last_name }} {{ order.user.first_name }}</p>
+            {% endif %}
+        </div>
+
+        <h3>Состав заказа:</h3>
+        <table>
+            <tr>
+                <th>Товар</th>
+                <th>Производитель</th>
+                <th>Исполнение</th>
+                <th>Кол-во</th>
+                <th>Цена за шт.</th>
+                <th>Сумма</th>
+                {% if user.role.name == 'Администратор' %}
+                    <th>Действия</th>
+                {% endif %}
+            </tr>
+            {% for item in order_items %}
+            <tr>
+                <td>{{ item.product_variant.product.name }}</td>
+                <td>{{ item.product_variant.product.manufacturer.name }}</td>
+                <td>{{ item.product_variant.variant.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unit_price }} ₽</td>
+                <td>{{ item.total_price }} ₽</td>
+
+                {% if user.role.name == 'Администратор' %}
+                <td>
+                    <form method="post" action="{% url 'delete_order_item' order.id item.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены, что хотите удалить эту позицию?');">Удалить</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div style="font-size: 1.2em; font-weight: bold; text-align: right;">
+            Итого: {{ total_order_price }} ₽
+        </div>
+    </div>
+</body>
+</html>

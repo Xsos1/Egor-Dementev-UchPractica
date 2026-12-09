@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>{{ product.name }} — Тропа</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; margin: 0; }
+        .container { max-width: 800px; margin: 0 auto; border: 2px solid #000; padding: 20px; display: flex; gap: 20px; }
+        .img { width: 250px; height: 250px; object-fit: contain; border: 1px solid #ccc; }
+        .info { flex-grow: 1; }
+        .title { font-size: 1.5em; font-weight: bold; margin-bottom: 10px; }
+        .price { font-size: 1.5em; color: #27ae60; font-weight: bold; margin: 10px 0; }
+        .desc { margin-bottom: 20px; color: #555; }
+        .controls { margin-top: 20px; padding-top: 20px; border-top: 1px solid #ccc; }
+        select, input { padding: 8px; font-size: 1em; margin-right: 10px; }
+        button { padding: 10px 20px; background: #27ae60; color: white; border: none; font-size: 1em; cursor: pointer; }
+        .back-link { display: inline-block; margin-bottom: 20px; text-decoration: none; color: #333; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <a href="{% url 'index' %}" class="back-link">← Назад в каталог</a>
+
+    <div class="container">
+        {% if product.image_path %}
+            <img class="img" src="/static/img/{{ product.image_path }}" alt="{{ product.name }}">
+        {% else %}
+            <img class="img" src="/static/img/picture.png" alt="Нет изображения">
+        {% endif %}
+
+        <div class="info">
+            <div class="title">{{ product.manufacturer.name }} | {{ product.name }}</div>
+            <div style="color: #888;">{{ product.category.name }}</div>
+            <div class="price">{{ price }} ₽</div>
+            <div class="desc">{{ product.description }}</div>
+            <div style="font-size: 0.9em; color: #666;">Материал: {{ product.material.name }}</div>
+
+            <div class="controls">
+                <form method="post" action="{% url 'add_to_cart' product.id %}">
+                    {% csrf_token %}
+                    <label>Исполнение:</label>
+                    <select name="variant_id" required>
+                        {% for v in variants %}
+                            <option value="{{ v.id }}">{{ v.variant.name }} (В наличии: {{ v.stock_qty }} шт.)</option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Количество:</label>
+                    <input type="number" name="quantity" value="1" min="1" style="width: 60px;">
+
+                    <button type="submit">Добавить в заказ</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

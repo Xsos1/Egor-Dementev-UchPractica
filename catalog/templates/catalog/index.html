@@ -6,17 +6,24 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #ffffff; /* Белый фон как на макете */
+            background-color: #ffffff;
             padding: 20px;
             margin: 0;
             color: #000;
         }
 
-        /* Шапка сайта (оставляем для логотипа) */
+        /* Шапка сайта */
         .header {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             margin-bottom: 20px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
         }
         .header img {
             height: 60px;
@@ -26,93 +33,179 @@
             margin: 0;
             font-size: 24px;
         }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header-right a {
+            text-decoration: none;
+            color: #000;
+            font-weight: bold;
+        }
+        .header-right a:hover {
+            text-decoration: underline;
+        }
+        .btn-logout {
+            color: #e74c3c !important;
+        }
+
+        /* Панель управления (поиск/фильтры) */
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+            padding: 15px;
+            border: 1px solid #ccc;
+        }
+        .controls input, .controls select, .controls button {
+            padding: 8px;
+            font-size: 1em;
+            border: 1px solid #ccc;
+        }
+        .controls input {
+            flex-grow: 1; /* Поисковая строка занимает всё свободное место */
+        }
+        .controls button {
+            background: #333;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+        }
 
         /* Контейнер для списка (в один столбец) */
         .list {
             display: flex;
             flex-direction: column;
-            gap: 15px; /* Расстояние между карточками */
-            max-width: 800px; /* Ограничим ширину, чтобы не растягивалось на весь экран */
+            gap: 15px;
+            max-width: 900px;
         }
 
-        /* Карточка товара (строгий прямоугольник) */
+        /* Карточка товара */
         .card {
-            display: flex; /* Размещаем элементы в ряд */
-            border: 2px solid #000; /* Черная рамка */
+            display: flex;
+            border: 2px solid #000;
             padding: 15px;
             background: #fff;
             align-items: stretch;
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.2s;
+        }
+        .card:hover {
+            background: #f0f0f0;
         }
 
         /* Подсветка для остатка 0-3 */
         .card--low {
-            background-color: #fdf2f2; /* Легкий красный фон для нужных карточек */
+            background-color: #fdf2f2;
+            border-color: #e74c3c;
         }
 
-        /* Блок с картинкой (слева) */
+        /* Блок с картинкой */
         .card__img {
             width: 120px;
             height: 120px;
             object-fit: contain;
             margin-right: 20px;
-            border: 1px solid #000; /* Рамка вокруг картинки как на макете */
+            border: 1px solid #000;
         }
 
-        /* Центральный блок с текстом */
+        /* Центральный блок */
         .card__info {
             flex-grow: 1;
             display: flex;
             flex-direction: column;
         }
 
-        /* Заголовок (Производитель | Наименование) */
         .card__head {
             font-weight: bold;
             font-size: 1.1em;
             margin-bottom: 15px;
         }
 
-        /* Остальные строки (Категория, Количество, Материал) */
         .card__row {
             margin-bottom: 5px;
             font-size: 0.95em;
         }
 
-        /* Блок с ценой (справа) */
+        /* Блок с ценой */
         .card__price-block {
             display: flex;
-            align-items: flex-end; /* Прижимаем цену к низу */
+            align-items: flex-end;
             margin-left: 20px;
         }
 
         .card__price {
             font-size: 1.2em;
             font-weight: bold;
-            text-decoration: underline; /* Подчеркивание как на макете */
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
 
-    <!-- Шапка сайта с логотипом -->
+    <!-- Шапка сайта -->
     <header class="header">
-        <img src="/static/img/logo.png" alt="Логотип Тропа">
-        <h1>Магазин «Тропа» — Каталог снаряжения</h1>
+        <div class="header-left">
+            <img src="/static/img/logo.png" alt="Логотип Тропа">
+            <h1>Магазин «Тропа» — Каталог снаряжения</h1>
+        </div>
+        <div class="header-right">
+            <!-- Ссылки для Администратора и Менеджера -->
+            {% if user.role.name == 'Администратор' or user.role.name == 'Менеджер' %}
+                <a href="{% url 'orders_list' %}" style="color: #27ae60;">Заказы</a>
+            {% endif %}
+
+            <!-- Корзина -->
+            <a href="{% url 'cart_view' %}">Корзина ({{ cart_count }})</a>
+
+            <!-- ФИО и выход -->
+            <span style="font-weight: bold;">
+                {{ user.last_name }} {{ user.first_name }} {{ user.middle_name }}
+            </span>
+            <a href="{% url 'logout' %}" class="btn-logout">Выйти</a>
+        </div>
     </header>
+
+    <!-- Панель поиска, фильтров и сортировки -->
+    <div class="controls">
+        <form method="get" id="filter-form" style="display: flex; gap: 10px; width: 100%;">
+            <input type="text" name="search" placeholder="Поиск по названию и описанию..." value="{{ search_query }}">
+
+            <select name="category">
+                <option value="">Все категории</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="sort">
+                <option value="">Без сортировки</option>
+                <option value="price_asc" {% if sort_order == 'price_asc' %}selected{% endif %}>Цена (по возрастанию)</option>
+                <option value="price_desc" {% if sort_order == 'price_desc' %}selected{% endif %}>Цена (по убыванию)</option>
+            </select>
+
+            <!-- Кнопка скрыта, так как фильтрация идет в реальном времени -->
+            <button type="submit" style="display: none;">Применить</button>
+        </form>
+    </div>
 
     <!-- Список карточек -->
     <div class="list">
         {% for item in items %}
-        <div class="card {% if item.highlight %}card--low{% endif %}">
+        <!-- Карточка кликабельна и ведет на страницу товара -->
+        <a href="{% url 'product_detail' item.id %}" class="card {% if item.highlight %}card--low{% endif %}">
 
-            <!-- Левая часть: Картинка -->
             {% if item.image and item.image != 'nan' %}
                 <img class="card__img" src="/static/img/{{ item.image }}" alt="{{ item.name }}">
             {% else %}
                 <img class="card__img" src="/static/img/picture.png" alt="Нет изображения">
             {% endif %}
 
-            <!-- Центральная часть: Текст -->
             <div class="card__info">
                 <div class="card__head">
                     {{ item.manufacturer }} | {{ item.name }}
@@ -122,14 +215,38 @@
                 <div class="card__row">{{ item.material }}</div>
             </div>
 
-            <!-- Правая часть: Цена -->
             <div class="card__price-block">
                 <div class="card__price">{{ item.price }} ₽</div>
             </div>
 
-        </div>
+        </a>
+        {% empty %}
+            <p>По вашему запросу ничего не найдено.</p>
         {% endfor %}
     </div>
 
+    <!-- Скрипт для фильтрации в реальном времени -->
+    <script>
+        const form = document.getElementById('filter-form');
+        const searchInput = form.querySelector('input[name="search"]');
+        const categorySelect = form.querySelector('select[name="category"]');
+        const sortSelect = form.querySelector('select[name="sort"]');
+
+        // Отправляем форму при вводе текста (с задержкой 300 мс, чтобы не грузить сервер на каждую букву)
+        let timeout = null;
+        searchInput.addEventListener('input', function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => form.submit(), 300);
+        });
+
+        // Отправляем форму при смене категории или сортировки
+        categorySelect.addEventListener('change', () => form.submit());
+        sortSelect.addEventListener('change', () => form.submit());
+
+        // Запрещаем отправку формы по Enter в поиске (чтобы страница не перезагружалась лишний раз)
+        searchInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') e.preventDefault();
+        });
+    </script>
 </body>
 </html>

@@ -32,3 +32,36 @@ def stock_label(total_stock: int) -> str:
 def needs_highlight(total_stock: int) -> bool:
     """Нужно ли подсвечивать карточку (остаток от 0 до 3)."""
     return 0 <= total_stock <= 3
+
+# --- Добавь в конец catalog/services.py ---
+
+def get_current_user(request):
+    """Возвращает объект User из БД по ID, сохраненному в сессии."""
+    from .models import User
+    user_id = request.session.get('user_id')
+    if user_id:
+        try:
+            return User.objects.select_related('role').get(id=user_id)
+        except User.DoesNotExist:
+            return None
+    return None
+
+def get_cart(request):
+    """Возвращает текущую корзину из сессии."""
+    return request.session.get('cart', {})
+
+def save_cart(request, cart):
+    """Сохраняет корзину в сессию."""
+    request.session['cart'] = cart
+    request.session.modified = True
+
+def clear_cart(request):
+    """Очищает корзину."""
+    if 'cart' in request.session:
+        del request.session['cart']
+        request.session.modified = True
+
+def check_role(user, allowed_roles):
+    if not user:
+        return False
+    return user.role.name in allowed_roles

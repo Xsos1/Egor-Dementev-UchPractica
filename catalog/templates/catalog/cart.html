@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Корзина — Тропа</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f9; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #f8f9fa; }
+        .total { font-size: 1.3em; font-weight: bold; text-align: right; margin-bottom: 20px; }
+        .btn-group { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 16px; }
+        .btn-cancel { background: #95a5a6; color: white; }
+        .btn-submit { background: #27ae60; color: white; }
+        .btn-submit:hover { background: #219150; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'index' %}" style="text-decoration: none; color: #333;">← Назад в каталог</a>
+        <h1>Ваша корзина</h1>
+
+        {% if cart_items %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Исполнение</th>
+                    <th>Кол-во</th>
+                    <th>Цена за шт.</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.variant_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.price }} ₽</td>
+                    <td>{{ item.total }} ₽</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="total">Итого к оплате: {{ total_price }} ₽</div>
+
+        <div class="btn-group">
+            <a href="{% url 'index' %}" class="btn btn-cancel">Отмена (Вернуться)</a>
+
+            <!-- Кнопка оформления заказа -->
+            <form method="post" action="{% url 'checkout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-submit">Подтвердить заказ</button>
+            </form>
+        </div>
+        {% else %}
+        <p style="margin-top: 20px;">Ваша корзина пуста. Добавьте товары из каталога.</p>
+        <a href="{% url 'index' %}" class="btn btn-submit" style="display:inline-block; margin-top:10px;">Вернуться в каталог</a>
+        {% endif %}
+    </div>
+</body>
+</html>

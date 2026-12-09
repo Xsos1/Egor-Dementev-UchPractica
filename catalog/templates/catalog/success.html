@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Заказ оформлен — Тропа</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+        .success-box { border: 2px solid #27ae60; padding: 30px; display: inline-block; border-radius: 8px; background: #e8f8f5; }
+    </style>
+</head>
+<body>
+    <div class="success-box">
+        <h1>Спасибо за заказ!</h1>
+        <p>Ваш заказ <strong>№{{ order_number }}</strong> успешно оформлен.</p>
+        <a href="{% url 'index' %}" style="color: #27ae60; font-weight: bold;">Вернуться в каталог</a>
+    </div>
+</body>
+</html>

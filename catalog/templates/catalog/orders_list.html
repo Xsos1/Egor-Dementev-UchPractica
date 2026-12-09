@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Заказы — Тропа</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f9; margin: 0; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+        .header-actions { margin-bottom: 20px; }
+        .btn-back { text-decoration: none; color: #333; font-weight: bold; }
+        .btn-back:hover { text-decoration: underline; }
+
+        h1 { margin-top: 0; color: #2c3e50; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #f8f9fa; font-weight: bold; color: #333; }
+        tr:hover { background-color: #f5f5f5; }
+
+        /* Стили для кнопки */
+        .btn-view {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .btn-view:hover { background: #2980b9; }
+
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-actions">
+            <a href="{% url 'index' %}" class="btn-back">← Назад в каталог</a>
+        </div>
+
+        <h1>Список заказов (Панель {{ user.role.name }})</h1>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Номер заказа</th>
+                    <th>Дата</th>
+                    <th>ФИО клиента</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.order_date }}</td>
+                    <td>{{ order.customer.last_name }} {{ order.customer.first_name }} {{ order.customer.middle_name }}</td>
+                    <td class="text-center">
+                        <a href="{% url 'order_detail' order.id %}" class="btn-view">Просмотр</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
